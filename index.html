@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Страны Мира</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0A0A0F;color:#E6EDF3;font-family:'Exo 2',sans-serif;min-height:100vh;display:flex;justify-content:center}
+#app{width:100%;max-width:460px;min-height:100vh}
+.screen{display:none;flex-direction:column;min-height:100vh;padding:16px 18px}
+.screen.active{display:flex}
+.mono{font-family:'Share Tech Mono',monospace}
+/* MENU */
+canvas{display:block;margin:8px auto 0}
+.title{font-family:'Share Tech Mono',monospace;font-size:26px;font-weight:800;background:linear-gradient(135deg,#FFD700,#FF8C00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:2px;text-align:center;margin-top:6px}
+.sub{font-family:'Share Tech Mono',monospace;color:#8B949E;font-size:13px;text-align:center;margin-bottom:6px}
+.lang-panel{display:flex;gap:8px;justify-content:center;margin:10px 0 14px}
+.lbtn{padding:6px 14px;border-radius:20px;border:1.5px solid #30363D;background:transparent;color:#8B949E;font-family:'Share Tech Mono',monospace;font-size:13px;cursor:pointer}
+.lbtn.on{border-color:#FFD700;color:#FFD700;background:rgba(255,215,0,.08)}
+.mbtn{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1.5px solid;cursor:pointer;margin-bottom:12px;background:transparent;width:100%;text-align:left}
+.mbtn.b{border-color:rgba(31,111,235,.4);background:rgba(31,111,235,.08)}
+.mbtn.g{border-color:rgba(46,160,67,.4);background:rgba(46,160,67,.08)}
+.mbtn.a{border-color:rgba(219,109,40,.4);background:rgba(219,109,40,.08)}
+.mico{font-size:30px}
+.mt{font-family:'Share Tech Mono',monospace;font-size:16px;font-weight:700;letter-spacing:1px}
+.ms{color:#8B949E;font-size:11px;margin-top:2px}
+.mbtn.b .mt{color:#1F6FEB}.mbtn.g .mt{color:#3FB950}.mbtn.a .mt{color:#FF8C00}
+.mfoot{text-align:center;color:#8B949E;font-size:11px;margin-top:auto;padding:10px 0}
+/* QUIZ */
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 0 6px}
+.back{background:none;border:none;color:#8B949E;font-size:24px;cursor:pointer;line-height:1;padding:0 6px}
+.qtit{font-family:'Share Tech Mono',monospace;font-size:14px;font-weight:700;letter-spacing:1px}
+.merr{margin-left:auto;font-size:14px;font-family:'Share Tech Mono',monospace;color:#F85149}
+.pbg{height:4px;background:#21262D;border-radius:3px;overflow:hidden;margin-bottom:4px}
+.pfill{height:100%;border-radius:3px;transition:width .4s}
+.pmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pnum{color:#8B949E;font-size:11px;font-family:'Share Tech Mono',monospace}
+.badges{display:flex;gap:6px}
+.bst{padding:2px 8px;border-radius:12px;font-size:11px;font-family:'Share Tech Mono',monospace;background:rgba(255,140,0,.15);border:1px solid rgba(255,140,0,.4);color:#FFA500}
+.bsc{padding:2px 8px;border-radius:12px;font-size:11px;font-family:'Share Tech Mono',monospace;background:#21262D;color:#FFD700;font-weight:700}
+.qcard{background:#161B22;border:1px solid #30363D;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;margin-bottom:12px;min-height:110px}
+.qflag{font-size:90px;line-height:1}
+.qflbl{color:#8B949E;font-size:13px;margin-top:6px}
+.qtxt{font-size:17px;line-height:1.5}
+.qask{font-size:12px;margin-top:8px;font-family:'Share Tech Mono',monospace}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:12px;border:1.5px solid #30363D;background:#161B22;color:#E6EDF3;font-size:15px;font-family:'Exo 2',sans-serif;font-weight:500;cursor:pointer;width:100%;text-align:left;-webkit-appearance:none}
+.opt:disabled{cursor:default}
+.opt.ok{background:#0D3321;border-color:#2EA043;color:#3FB950}
+.opt.no{background:#2D1313;border-color:#F85149;color:#F85149}
+@keyframes sh{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:sh .4s ease}
+/* RESULT */
+#result{align-items:center;justify-content:center}
+.remi{font-size:64px;margin-bottom:10px}
+.rtit{font-family:'Share Tech Mono',monospace;font-size:22px;font-weight:800;letter-spacing:2px;margin-bottom:20px;text-align:center}
+.scard{width:100%;background:#161B22;border:1px solid #30363D;border-radius:16px;padding:18px;margin-bottom:14px}
+.srow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #21262D}
+.srow:last-child{border-bottom:none}
+.slbl{color:#8B949E;font-size:13px}
+.sval{color:#E6EDF3;font-size:15px;font-weight:700;font-family:'Share Tech Mono',monospace}
+.rmsg{color:#8B949E;font-size:14px;margin-bottom:22px;text-align:center}
+.bbtn{width:100%;padding:14px;border-radius:12px;border:none;font-size:15px;font-family:'Share Tech Mono',monospace;font-weight:700;letter-spacing:1px;cursor:pointer;margin-bottom:10px;-webkit-appearance:none}
+.bbtn.pr{background:linear-gradient(135deg,#FFD700,#FF8C00);color:#000}
+.bbtn.sc{background:#21262D;color:#8B949E}
+.rby{color:#30363D;font-size:11px;text-align:center;font-family:'Share Tech Mono',monospace}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div id="menu" class="screen active">
+  <canvas id="gc" width="180" height="180"></canvas>
+  <div class="title">СТРАНЫ МИРА</div>
+  <div class="sub">by Tuncay</div>
+  <div class="lang-panel">
+    <button class="lbtn on" id="lru" onclick="setLang('ru')">🇷🇺 RU</button>
+    <button class="lbtn" id="len" onclick="setLang('en')">🇬🇧 EN</button>
+    <button class="lbtn" id="laz" onclick="setLang('az')">🇦🇿 AZ</button>
+  </div>
+  <button class="mbtn b" onclick="startQuiz('cap')">
+    <span class="mico">🗺️</span>
+    <div><div class="mt" id="m1t">СТОЛИЦЫ</div><div class="ms" id="m1s">Угадай страну по столице</div></div>
+    <span style="margin-left:auto;color:#8B949E;font-size:18px">›</span>
+  </button>
+  <button class="mbtn g" onclick="startQuiz('desc')">
+    <span class="mico">📖</span>
+    <div><div class="mt" id="m2t">ОПИСАНИЯ</div><div class="ms" id="m2s">Угадай страну по подсказкам</div></div>
+    <span style="margin-left:auto;color:#8B949E;font-size:18px">›</span>
+  </button>
+  <button class="mbtn a" onclick="startQuiz('flag')">
+    <span class="mico">🚩</span>
+    <div><div class="mt" id="m3t">ФЛАГИ</div><div class="ms" id="m3s">Угадай страну по флагу</div></div>
+    <span style="margin-left:auto;color:#8B949E;font-size:18px">›</span>
+  </button>
+  <div class="mfoot" id="mfoot">195 стран • без ограничения жизней</div>
+</div>
+
+<div id="quiz" class="screen">
+  <div class="topbar">
+    <button class="back" onclick="goMenu()">‹</button>
+    <span class="qtit" id="qtit">СТОЛИЦЫ</span>
+    <div class="merr" id="merr">❌ 0</div>
+  </div>
+  <div class="pbg"><div class="pfill" id="pf"></div></div>
+  <div class="pmeta">
+    <span class="pnum" id="pnum">1/195</span>
+    <div class="badges">
+      <span class="bst" id="sst" style="display:none">🔥×1</span>
+      <span class="bsc" id="ssc">⭐0</span>
+    </div>
+  </div>
+  <div class="qcard" id="qcard"></div>
+  <div class="opts" id="opts"></div>
+</div>
+
+<div id="result" class="screen">
+  <div class="remi" id="remi">🏆</div>
+  <div class="rtit" id="rtit"></div>
+  <div class="scard">
+    <div class="srow"><span class="slbl">⭐ <span id="ls">Очки</span></span><span class="sval" id="rs">0</span></div>
+    <div class="srow"><span class="slbl">✅ <span id="lc">Правильно</span></span><span class="sval" id="rc">0</span></div>
+    <div class="srow"><span class="slbl">📊 <span id="lp">Процент</span></span><span class="sval" id="rp">0%</span></div>
+    <div class="srow"><span class="slbl">🔥 <span id="lk">Макс. серия</span></span><span class="sval" id="rk">0</span></div>
+    <div class="srow"><span class="slbl">❌ <span id="lm">Ошибок</span></span><span class="sval" id="rm">0</span></div>
+  </div>
+  <div class="rmsg" id="rmsg"></div>
+  <button class="bbtn pr" id="ragain">ИГРАТЬ СНОВА</button>
+  <button class="bbtn sc" onclick="goMenu()" id="rmb">ГЛАВНОЕ МЕНЮ</button>
+  <div class="rby">by Tuncay</div>
+</div>
+
+</div>
+<script>
+// ── GLOBE ──
+const gc=document.getElementById('gc'),gx=gc.getContext('2d'),GW=180,GH=180,GR=82;
+let rX=0.3,rY=0,drag=false,lx,ly,spin=true;
+const CONT=[
+  [[55,10],[52,5],[47,3],[44,8],[42,14],[44,20],[48,22],[52,20],[55,10]],
+  [[37,10],[32,-5],[15,-18],[0,-18],[-20,-15],[-35,20],[-30,32],[-10,40],[10,42],[22,38],[30,32],[37,10]],
+  [[70,30],[60,30],[55,40],[50,50],[45,60],[40,65],[35,75],[25,70],[15,75],[10,80],[20,90],[30,95],[40,100],[50,105],[60,110],[70,105],[70,50],[70,30]],
+  [[70,-140],[65,-168],[60,-165],[55,-165],[50,-128],[40,-125],[30,-117],[25,-105],[15,-92],[10,-85],[20,-75],[30,-80],[35,-75],[45,-65],[55,-60],[65,-65],[70,-80],[70,-100],[70,-140]],
+  [[10,-75],[0,-80],[-10,-78],[-20,-70],[-30,-72],[-50,-70],[-55,-68],[-40,-62],[-20,-40],[-5,-35],[5,-52],[10,-62],[10,-75]],
+  [[-15,130],[-25,115],[-35,118],[-38,145],[-35,150],[-25,153],[-15,145],[-10,136],[-15,130]],
+];
+function proj(lat,lon,rx,ry){
+  const x=Math.cos(lat)*Math.sin(lon),y=Math.sin(lat),z=Math.cos(lat)*Math.cos(lon);
+  const y2=y*Math.cos(rx)-z*Math.sin(rx),z2=y*Math.sin(rx)+z*Math.cos(rx);
+  const x2=x*Math.cos(ry)+z2*Math.sin(ry),z3=-x*Math.sin(ry)+z2*Math.cos(ry);
+  return{x:x2,y:y2,z:z3};
+}
+function drawGlobe(){
+  gx.clearRect(0,0,GW,GH);
+  const g=gx.createRadialGradient(GW/2-15,GH/2-15,5,GW/2,GH/2,GR);
+  g.addColorStop(0,'#1a3a5c');g.addColorStop(1,'#0a1a2e');
+  gx.beginPath();gx.arc(GW/2,GH/2,GR,0,Math.PI*2);gx.fillStyle=g;gx.fill();
+  gx.strokeStyle='rgba(31,111,235,0.15)';gx.lineWidth=0.5;
+  for(let lat=-60;lat<=60;lat+=30){
+    gx.beginPath();let f=true;
+    for(let lon=0;lon<=360;lon+=5){const p=proj(lat*Math.PI/180,lon*Math.PI/180,rX,rY);if(p.z>0){const sx=GW/2+p.x*GR,sy=GH/2-p.y*GR;f?gx.moveTo(sx,sy):gx.lineTo(sx,sy);f=false;}else f=true;}
+    gx.stroke();
+  }
+  CONT.forEach(c=>{
+    gx.beginPath();let s=false;
+    c.forEach(([la,lo])=>{const p=proj(la*Math.PI/180,lo*Math.PI/180,rX,rY);if(p.z>-0.2){const sx=GW/2+p.x*GR,sy=GH/2-p.y*GR;s?gx.lineTo(sx,sy):gx.moveTo(sx,sy);s=true;}});
+    gx.closePath();gx.fillStyle='rgba(46,160,67,0.35)';gx.fill();
+    gx.strokeStyle='rgba(63,185,80,0.5)';gx.lineWidth=1;gx.stroke();
+  });
+  const gl=gx.createRadialGradient(GW/2-25,GH/2-25,0,GW/2,GH/2,GR);
+  gl.addColorStop(0,'rgba(255,255,255,0.06)');gl.addColorStop(0.5,'transparent');gl.addColorStop(1,'rgba(0,0,0,0.3)');
+  gx.beginPath();gx.arc(GW/2,GH/2,GR,0,Math.PI*2);gx.fillStyle=gl;gx.fill();
+  gx.beginPath();gx.arc(GW/2,GH/2,GR,0,Math.PI*2);gx.strokeStyle='rgba(31,111,235,0.4)';gx.lineWidth=1.5;gx.stroke();
+}
+gc.addEventListener('mousedown',e=>{drag=true;spin=false;lx=e.clientX;ly=e.clientY;e.preventDefault();});
+gc.addEventListener('touchstart',e=>{drag=true;spin=false;lx=e.touches[0].clientX;ly=e.touches[0].clientY;},{passive:true});
+window.addEventListener('mouseup',()=>drag=false);
+window.addEventListener('touchend',()=>drag=false);
+window.addEventListener('mousemove',e=>{if(!drag)return;rY+=(e.clientX-lx)*0.01;rX+=(e.clientY-ly)*0.01;lx=e.clientX;ly=e.clientY;});
+window.addEventListener('touchmove',e=>{if(!drag)return;rY+=(e.touches[0].clientX-lx)*0.01;rX+=(e.touches[0].clientY-ly)*0.01;lx=e.touches[0].clientX;ly=e.touches[0].clientY;},{passive:true});
+(function anim(){if(spin)rY+=0.005;drawGlobe();requestAnimationFrame(anim);})();
+
+// ── LANG ──
+let lang='ru';
+const TR={
+  ru:{cap:'СТОЛИЦЫ',desc:'ОПИСАНИЯ',flag:'ФЛАГИ',
+    ms1:'Угадай страну по столице',ms2:'Угадай страну по подсказкам',ms3:'Угадай страну по флагу',
+    foot:'195 стран • без ограничения жизней',
+    pre_cap:'Столица — ',ask_cap:'Это какая страна?',ask_flag:'Чей это флаг?',ask_desc:'Это какая страна?',
+    sc:'Очки',co:'Правильно',pc:'Процент',st:'Макс. серия',mi:'Ошибок',
+    ag:'ИГРАТЬ СНОВА',mn:'ГЛАВНОЕ МЕНЮ',
+    m90:'Ты эксперт географии!',m70:'Отличный результат!',m50:'Неплохо, продолжай!',m0:'Нужно подучить страны!'},
+  en:{cap:'CAPITALS',desc:'CLUES',flag:'FLAGS',
+    ms1:'Guess country by capital',ms2:'Guess country by clues',ms3:'Guess country by flag',
+    foot:'195 countries • no life limit',
+    pre_cap:'Capital — ',ask_cap:'Which country?',ask_flag:'Whose flag?',ask_desc:'Which country?',
+    sc:'Score',co:'Correct',pc:'Percent',st:'Best streak',mi:'Mistakes',
+    ag:'PLAY AGAIN',mn:'MAIN MENU',
+    m90:'Geography expert!',m70:'Great result!',m50:'Not bad!',m0:'Study more!'},
+  az:{cap:'PAYTAXTLAR',desc:'İPUCLARI',flag:'BAYAQLAR',
+    ms1:'Paytaxta görə ölkəni tap',ms2:'İpuclara görə ölkəni tap',ms3:'Bayrağa görə ölkəni tap',
+    foot:'195 ölkə • həyat məhdudiyyəti yoxdur',
+    pre_cap:'Paytaxt — ',ask_cap:'Hansı ölkədir?',ask_flag:'Hansı ölkənin bayrağıdır?',ask_desc:'Hansı ölkədir?',
+    sc:'Xal',co:'Düzgün',pc:'Faiz',st:'Ən yaxşı seriya',mi:'Səhv',
+    ag:'YENİDƏN OYNA',mn:'ANA MENYU',
+    m90:'Coğrafiya ekspertisən!',m70:'Əla nəticə!',m50:'Pis deyil!',m0:'Daha çox öyrən!'}
+};
+function setLang(l){
+  lang=l;
+  document.querySelectorAll('.lbtn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('l'+l).classList.add('on');
+  const t=TR[l];
+  document.getElementById('m1t').textContent=t.cap;document.getElementById('m1s').textContent=t.ms1;
+  document.getElementById('m2t').textContent=t.desc;document.getElementById('m2s').textContent=t.ms2;
+  document.getElementById('m3t').textContent=t.flag;document.getElementById('m3s').textContent=t.ms3;
+  document.getElementById('mfoot').textContent=t.foot;
+}
+
+// ── DATA ──
+// [ru, en, az, capital, flag, clue_ru, clue_en, clue_az, wrong1_ru, wrong2_ru, wrong3_ru]
+const C=[
+  ["Афганистан","Afghanistan","Əfqanıstan","Кабул","🇦🇫","Горы, талибы, опиум, Гиндукуш","Mountains, Taliban, opium","Dağlar, Taliban, tiryək","Иран","Пакистан","Ирак"],
+  ["Албания","Albania","Albaniya","Тирана","🇦🇱","Орёл на флаге, Адриатика","Eagle on flag, Adriatic","Bayraqda qartal, Adriatik","Сербия","Босния","Черногория"],
+  ["Алжир","Algeria","Əlcəzair","Алжир","🇩🇿","Сахара, бербер, нефть","Sahara, Berber, oil","Saxara, berber, neft","Марокко","Тунис","Ливия"],
+  ["Андорра","Andorra","Andorra","Андорра-ла-Велья","🇦🇩","Пиренеи, горнолыжный, дьюти-фри","Pyrenees, ski, duty-free","Pireneylər, ski, duty-free","Монако","Лихтенштейн","Сан-Марино"],
+  ["Ангола","Angola","Anqola","Луанда","🇦🇴","Нефть, алмазы, Африка","Oil, diamonds, Africa","Neft, almaz, Afrika","Конго","Замбия","Намибия"],
+  ["Аргентина","Argentina","Argentina","Буэнос-Айрес","🇦🇷","Танго, Месси, Патагония, мате","Tango, Messi, Patagonia","Tango, Messi, Pataqoniya","Чили","Уругвай","Бразилия"],
+  ["Армения","Armenia","Ermənistan","Ереван","🇦🇲","Арарат, хачкар, коньяк, церкви","Ararat, brandy, churches","Ararat, konyak, kilsələr","Грузия","Азербайджан","Иран"],
+  ["Австралия","Australia","Avstraliya","Канберра","🇦🇺","Кенгуру, коала, Сидней, аутбэк","Kangaroo, koala, Sydney","Kenguru, koala, Sidney","Новая Зеландия","Фиджи","Тувалу"],
+  ["Австрия","Austria","Avstriya","Вена","🇦🇹","Моцарт, Альпы, штрудель","Mozart, Vienna, Alps","Motsart, Vyana, Alplar","Швейцария","Германия","Венгрия"],
+  ["Азербайджан","Azerbaijan","Azərbaycan","Баку","🇦🇿","Баку, нефть, огонь, Каспий","Baku, oil, fire, Caspian","Bakı, neft, od, Xəzər","Грузия","Армения","Иран"],
+  ["Бахрейн","Bahrain","Bəhreyn","Манама","🇧🇭","Остров, жемчуг, нефть, Персидский залив","Island, pearl, oil, Gulf","Ada, mirvari, neft, körfəz","Катар","Кувейт","ОАЭ"],
+  ["Бангладеш","Bangladesh","Banqladeş","Дакка","🇧🇩","Дельта, муссон, текстиль","Delta, monsoon, textile","Delta, musson, tekstil","Индия","Мьянма","Шри-Ланка"],
+  ["Барбадос","Barbados","Barbados","Бриджтаун","🇧🇧","Карибы, крикет, ром, Рианна","Caribbean, cricket, Rihanna","Karib, kriket, Rihanna","Тринидад","Ямайка","Гренада"],
+  ["Беларусь","Belarus","Belarusiya","Минск","🇧🇾","Лукашенко, картофель, советский","Lukashenko, potato, Soviet","Lukaşenko, kartof, sovet","Украина","Польша","Литва"],
+  ["Бельгия","Belgium","Belçika","Брюссель","🇧🇪","Вафли, шоколад, Атомиум, НАТО","Waffles, chocolate, NATO","Vafli, şokolad, NATO","Нидерланды","Франция","Люксембург"],
+  ["Белиз","Belize","Beliz","Бельмопан","🇧🇿","Майя, риф, джунгли","Maya, reef, jungle","Maya, rif, cəngəllik","Гватемала","Гондурас","Мексика"],
+  ["Бутан","Bhutan","Butan","Тхимпху","🇧🇹","Гром, буддизм, счастье, Гималаи","Thunder Dragon, Buddhism","Güc ejdahası, Buddizm","Непал","Индия","Мьянма"],
+  ["Боливия","Bolivia","Boliviya","Сукре","🇧🇴","Альтиплано, кока, горы","Altiplano, coca, mountains","Altiplano, koka, dağlar","Перу","Эквадор","Чили"],
+  ["Босния","Bosnia","Bosniya","Сараево","🇧🇦","Сараево, мечеть, Балканы","Sarajevo, mosque, Balkans","Sarayevo, məscid, Balkanlar","Сербия","Хорватия","Черногория"],
+  ["Ботсвана","Botswana","Botsvana","Габороне","🇧🇼","Калахари, слоны, алмазы","Kalahari, elephants, diamonds","Kalahari, filər, almaz","Зимбабве","Намибия","Замбия"],
+  ["Бразилия","Brazil","Braziliya","Бразилиа","🇧🇷","Карнавал, амазонка, футбол","Carnival, Amazon, football","Karnaval, Amazon, futbol","Аргентина","Колумбия","Перу"],
+  ["Бруней","Brunei","Bruney","Бандар-Сери-Бегаван","🇧🇳","Султан, нефть, Борнео","Sultan, oil, Borneo","Sultan, neft, Borneo","Малайзия","Индонезия","Сингапур"],
+  ["Болгария","Bulgaria","Bolqariya","София","🇧🇬","Кирилл, розы, Балканы, йогурт","Cyril, roses, Balkans","Kiril, güllər, Balkanlar","Румыния","Сербия","Греция"],
+  ["Камбоджа","Cambodia","Kamboca","Пномпень","🇰🇭","Ангкор-Ват, Кхмеры, джунгли","Angkor Wat, Khmer, jungle","Anqkor-Vat, Khmerlər","Таиланд","Вьетнам","Лаос"],
+  ["Камерун","Cameroon","Kamerun","Яунде","🇨🇲","Африка, вулкан, нефть, какао","Africa, volcano, cocoa","Afrika, vulkan, kakao","Нигерия","Чад","ЦАР"],
+  ["Канада","Canada","Kanada","Оттава","🇨🇦","Кленовый лист, хоккей, медведь","Maple leaf, hockey, bear","Ağcaqayın, xokkey, ayı","США","Австралия","Великобритания"],
+  ["Чад","Chad","Çad","Нджамена","🇹🇩","Сахара, Сахель, озеро Чад","Sahara, Sahel, Lake Chad","Saxara, Sahel, Çad gölü","Нигер","Ливия","Судан"],
+  ["Чили","Chile","Çili","Сантьяго","🇨🇱","Анды, медь, вино, Пасхи","Andes, copper, wine","And, mis, şərab","Аргентина","Перу","Боливия"],
+  ["Китай","China","Çin","Пекин","🇨🇳","Великая стена, дракон, шёлк","Great Wall, dragon, silk","Çin səddi, ejdaha, ipək","Япония","Монголия","Корея"],
+  ["Колумбия","Colombia","Kolumbiya","Богота","🇨🇴","Кофе, изумруды, карнавал","Coffee, emeralds, carnival","Qəhvə, zümrüd, karnaval","Венесуэла","Эквадор","Перу"],
+  ["Коста-Рика","Costa Rica","Kosta-Rika","Сан-Хосе","🇨🇷","Биоразнообразие, кофе, без армии","Biodiversity, coffee, no army","Biomüxtəliflik, qəhvə","Никарагуа","Панама","Гватемала"],
+  ["Хорватия","Croatia","Xorvatiya","Загреб","🇭🇷","Далмация, Адриатика, галстук","Dalmatia, Adriatic, necktie","Dalmasiya, Adriatik","Словения","Босния","Черногория"],
+  ["Куба","Cuba","Kuba","Гавана","🇨🇧","Сигары, Кастро, ром, сальса","Cigars, Castro, rum, salsa","Siqarlar, Kastro, rom","Ямайка","Доминикана","Гаити"],
+  ["Кипр","Cyprus","Kipr","Никосия","🇨🇾","Афродита, оливки, Средиземноморье","Aphrodite, olives, Mediterranean","Afrodita, zeytun","Мальта","Греция","Ливан"],
+  ["Чехия","Czech Republic","Çexiya","Прага","🇨🇿","Прага, пиво, Кафка, замки","Prague, beer, Kafka, castles","Praqa, pivə, Kafka","Словакия","Австрия","Польша"],
+  ["ДРК","DR Congo","Konqo (DRM)","Киншаса","🇨🇩","Конго, кобальт, джунгли","Congo, cobalt, jungle","Konqo, kobalt, cəngəllik","Конго","Ангола","Руанда"],
+  ["Дания","Denmark","Danimarka","Копенгаген","🇩🇰","Лего, Андерсен, викинги","Lego, Andersen, Vikings","Lego, Andersen, Vikinqlər","Швеция","Норвегия","Финляндия"],
+  ["Доминиканская Республика","Dominican Republic","Dominikan","Санто-Доминго","🇩🇴","Бейсбол, ром, Эспаньола","Baseball, rum, Hispaniola","Beysbol, rom, Espanyola","Куба","Гаити","Ямайка"],
+  ["Эквадор","Ecuador","Ekvador","Кито","🇪🇨","Галапагосы, экватор, бананы","Galapagos, equator, bananas","Qalapaqos, ekvator, banan","Перу","Колумбия","Боливия"],
+  ["Египет","Egypt","Misir","Каир","🇪🇬","Пирамиды, Нил, фараоны","Pyramids, Nile, pharaohs","Piramidalar, Nil, fironlar","Судан","Ливия","Марокко"],
+  ["Сальвадор","El Salvador","Salvador","Сан-Сальвадор","🇸🇻","Сёрфинг, вулканы, Центральная Америка","Surfing, volcanoes","Sörf, vulkanlar","Гватемала","Гондурас","Никарагуа"],
+  ["Эритрея","Eritrea","Eritreya","Асмэра","🇪🇷","Красное море, независимость","Red Sea, independence","Qırmızı dəniz, müstəqillik","Эфиопия","Джибути","Судан"],
+  ["Эстония","Estonia","Estoniya","Таллин","🇪🇪","Цифровое государство, янтарь","Digital state, amber","Rəqəmsal dövlət, kəhrəba","Латвия","Литва","Финляндия"],
+  ["Эфиопия","Ethiopia","Efiopiya","Аддис-Абеба","🇪🇹","Кофе, марафон, Нил","Coffee, marathon, Nile","Qəhvə, marafon, Nil","Кения","Сомали","Судан"],
+  ["Фиджи","Fiji","Fici","Сува","🇫🇯","Тихий океан, регби, коралл","Pacific, rugby, coral","Sakit okean, regbi, mərcan","Тонга","Вануату","Самоа"],
+  ["Финляндия","Finland","Finlandiya","Хельсинки","🇫🇮","Сауна, Nokia, Санта, северное сияние","Sauna, Nokia, Santa","Sauna, Nokia, Şaxta baba","Швеция","Норвегия","Эстония"],
+  ["Франция","France","Fransa","Париж","🇫🇷","Эйфелева башня, вино, Лувр, мода","Eiffel Tower, wine, Louvre","Eyfel qülləsi, şərab, Luvr","Испания","Италия","Бельгия"],
+  ["Грузия","Georgia","Gürcüstan","Тбилиси","🇬🇪","Вино, хачапури, горы, Кавказ","Wine, khachapuri, mountains","Şərab, xaçapuri, dağlar","Армения","Азербайджан","Турция"],
+  ["Германия","Germany","Almaniya","Берлин","🇩🇪","Пиво, Берлинская стена, BMW","Beer, Berlin Wall, BMW","Pivə, Berlin Divari, BMW","Австрия","Швейцария","Нидерланды"],
+  ["Гана","Ghana","Qana","Аккра","🇬🇭","Какао, золото, Западная Африка","Cocoa, gold, West Africa","Kakao, qızıl, Qərbi Afrika","Нигерия","Кот-д Ивуар","Того"],
+  ["Греция","Greece","Yunanıstan","Афины","🇬🇷","Олимп, демократия, Акрополь","Olympics, democracy, Acropolis","Olimpiya, demokratiya, Akropol","Болгария","Турция","Кипр"],
+  ["Гватемала","Guatemala","Qvatemala","Гватемала-сити","🇬🇹","Майя, кофе, вулканы, кетцаль","Maya, coffee, volcanoes","Maya, qəhvə, vulkanlar","Мексика","Гондурас","Белиз"],
+  ["Гаити","Haiti","Haiti","Порт-о-Пренс","🇭🇹","Вуду, Эспаньола, революция","Voodoo, Hispaniola, revolution","Vudu, Espanyola, inqilab","Куба","Доминиканская","Ямайка"],
+  ["Гондурас","Honduras","Honduras","Тегусигальпа","🇭🇳","Банан, майя, Центральная Америка","Banana, Maya","Banan, Maya","Гватемала","Никарагуа","Сальвадор"],
+  ["Венгрия","Hungary","Macarıstan","Будапешт","🇭🇺","Гуляш, Дунай, паприка","Goulash, Danube, paprika","Gulaş, Dunay, paprika","Румыния","Чехия","Австрия"],
+  ["Исландия","Iceland","İslandiya","Рейкьявик","🇮🇸","Гейзер, вулкан, аурора, викинги","Geyser, volcano, aurora","Geyzer, vulkan, avrora","Норвегия","Фарерские","Дания"],
+  ["Индия","India","Hindistan","Нью-Дели","🇮🇳","Тадж-Махал, йога, Болливуд","Taj Mahal, yoga, Bollywood","Tac Mahal, yoqa, Bollyvud","Пакистан","Бангладеш","Шри-Ланка"],
+  ["Индонезия","Indonesia","İndoneziya","Джакарта","🇮🇩","Острова, Бали, Боробудур","Islands, Bali, Borobudur","Adalar, Bali, Borobudur","Малайзия","Филиппины","Тимор"],
+  ["Иран","Iran","İran","Тегеран","🇮🇷","Персия, ковры, Хомейни","Persia, carpets, Khomeini","Farslar, xalça, Xomeyni","Ирак","Пакистан","Афганистан"],
+  ["Ирак","Iraq","İraq","Багдад","🇮🇶","Месопотамия, нефть, Тигр и Евфрат","Mesopotamia, oil, rivers","Mesopotamiya, neft, çaylar","Иран","Сирия","Кувейт"],
+  ["Ирландия","Ireland","İrlandiya","Дублин","🇮🇪","Клевер, Гиннесс, зелёный","Shamrock, Guinness, green","Yonca, Ginnness, yaşıl","Великобритания","Уэльс","Шотландия"],
+  ["Израиль","Israel","İsrail","Иерусалим","🇮🇱","Иерусалим, Стена Плача, хумус","Jerusalem, Western Wall","Qüds, Ağı Divar, humus","Иордания","Ливан","Палестина"],
+  ["Италия","Italy","İtaliya","Рим","🇮🇹","Пицца, Колизей, Феррари, Да Винчи","Pizza, Colosseum, Ferrari","Pizza, Kolizey, Ferrari","Испания","Франция","Греция"],
+  ["Ямайка","Jamaica","Yamayka","Кингстон","🇯🇲","Регги, Боб Марли, спринт","Reggae, Bob Marley, sprint","Reqge, Bob Marley, sprint","Куба","Гаити","Тринидад"],
+  ["Япония","Japan","Yaponiya","Токио","🇯🇵","Суши, самураи, аниме, Фудзияма","Sushi, samurai, anime","Suşi, samuray, anime","Китай","Корея","Тайвань"],
+  ["Иордания","Jordan","İordaniya","Амман","🇯🇴","Петра, Мёртвое море, пустыня","Petra, Dead Sea, desert","Petra, Ölü dəniz, səhra","Израиль","Сирия","Саудовская Аравия"],
+  ["Казахстан","Kazakhstan","Qazaxıstan","Астана","🇰🇿","Степь, Байконур, нефть","Steppe, Baikonur, oil","Çöl, Baykonur, neft","Узбекистан","Туркменистан","Россия"],
+  ["Кения","Kenya","Keniya","Найроби","🇰🇪","Сафари, марафон, масаи","Safari, marathon, Maasai","Safari, marafon, masai","Танзания","Эфиопия","Уганда"],
+  ["Кувейт","Kuwait","Küveyt","Эль-Кувейт","🇰🇼","Нефть, Персидский залив, богатство","Oil, Gulf, wealth","Neft, körfəz, sərvət","Ирак","Саудовская Аравия","Бахрейн"],
+  ["Лаос","Laos","Laos","Вьентьян","🇱🇦","Меконг, буддизм, слоны","Mekong, Buddhism, elephants","Mekonq, Buddizm, filər","Таиланд","Вьетнам","Камбоджа"],
+  ["Латвия","Latvia","Latviya","Рига","🇱🇻","Балтика, янтарь, Рига","Baltic, amber, Riga","Baltik, kəhrəba, Riqa","Эстония","Литва","Беларусь"],
+  ["Ливан","Lebanon","Livan","Бейрут","🇱🇧","Кедр, хумус, Бейрут","Cedar, hummus, Beirut","Sidr ağacı, humus, Beyut","Сирия","Израиль","Иордания"],
+  ["Ливия","Libya","Liviya","Триполи","🇱🇾","Каддафи, нефть, Сахара","Gaddafi, oil, Sahara","Qəzzafi, neft, Saxara","Тунис","Египет","Алжир"],
+  ["Лихтенштейн","Liechtenstein","Lixtenşteyn","Вадуц","🇱🇮","Богатый карлик, Альпы","Richest microstate, Alps","Ən zəngin mikrodövlət","Швейцария","Австрия","Монако"],
+  ["Литва","Lithuania","Litva","Вильнюс","🇱🇹","Балтика, янтарь, НАТО","Baltic, amber, NATO","Baltik, kəhrəba, NATO","Латвия","Эстония","Польша"],
+  ["Люксембург","Luxembourg","Lüksemburq","Люксембург","🇱🇺","Финансовый центр, ЕС","Finance center, EU","Maliyyə mərkəzi, AB","Бельгия","Германия","Франция"],
+  ["Мадагаскар","Madagascar","Madaqaskar","Антананариву","🇲🇬","Лемуры, ваниль, Индийский океан","Lemurs, vanilla, Indian Ocean","Lemurlar, vanil","Маврикий","Коморы","Мозамбик"],
+  ["Малайзия","Malaysia","Malayziya","Куала-Лумпур","🇲🇾","Петронас, пальмовое масло, дуриан","Petronas, palm oil, durian","Petronas, palma yağı","Индонезия","Таиланд","Бруней"],
+  ["Мальдивы","Maldives","Maldiv adaları","Мале","🇲🇻","Острова, коралл, туризм","Islands, coral, tourism","Adalar, mərcan, turizm","Шри-Ланка","Маврикий","Сейшелы"],
+  ["Мали","Mali","Mali","Бамако","🇲🇱","Сахель, Томбукту, золото","Sahel, Timbuktu, gold","Sahel, Tombuqtu, qızıl","Нигер","Буркина-Фасо","Мавритания"],
+  ["Мальта","Malta","Malta","Валлетта","🇲🇹","Рыцари, Средиземноморье","Knights, Mediterranean","Cəngavərlər, Aralıq dənizi","Кипр","Тунис","Греция"],
+  ["Маврикий","Mauritius","Mavrikiy","Порт-Луи","🇲🇺","Дронт, острова, туризм","Dodo, islands, tourism","Dodo, adalar, turizm","Мадагаскар","Сейшелы","Коморы"],
+  ["Мексика","Mexico","Meksika","Мехико","🇲🇽","Текила, сомбреро, Майя, ацтеки","Tequila, sombrero, Maya","Tekila, sombrero, Maya","Гватемала","США","Куба"],
+  ["Молдова","Moldova","Moldova","Кишинёв","🇲🇩","Вино, Приднестровье, зерно","Wine, Transnistria, grain","Şərab, Pridnestrove, taxıl","Румыния","Украина","Беларусь"],
+  ["Монако","Monaco","Monako","Монако","🇲🇨","Казино, Формула-1, яхты","Casino, F1, yachts","Kazino, F1, yaxtalar","Лихтенштейн","Сан-Марино","Андорра"],
+  ["Монголия","Mongolia","Monqoliya","Улан-Батор","🇲🇳","Степь, Чингисхан, юрта","Steppe, Genghis Khan, yurt","Çöl, Çingiz xan, yurt","Казахстан","Китай","Россия"],
+  ["Черногория","Montenegro","Qaradağ","Подгорица","🇲🇪","Адриатика, горы, Балканы","Adriatic, mountains, Balkans","Adriatik, dağlar, Balkanlar","Сербия","Босния","Хорватия"],
+  ["Марокко","Morocco","Mərakeş","Рабат","🇲🇦","Касабланка, тагин, Сахара","Casablanca, tagine, Sahara","Kasablanka, tacin, Saxara","Алжир","Тунис","Испания"],
+  ["Мозамбик","Mozambique","Mozambik","Мапуту","🇲🇿","АК-47 на флаге, Индийский","AK-47 on flag, Indian Ocean","Bayraqda AK-47","Танзания","Замбия","Зимбабве"],
+  ["Мьянма","Myanmar","Myanma","Нейпьидо","🇲🇲","Пагоды, хунта, Су Чжи","Pagodas, junta, Suu Kyi","Paqodalar, xunta","Таиланд","Бангладеш","Лаос"],
+  ["Намибия","Namibia","Namibiya","Виндхук","🇳🇦","Пустыня Намиб, орикс","Namib desert, oryx","Namibiya səhrası","ЮАР","Ботсвана","Ангола"],
+  ["Непал","Nepal","Nepal","Катманду","🇳🇵","Эверест, Гималаи, Будда, шерпа","Everest, Himalayas, Buddha","Everest, Himalaylar, Budda","Индия","Бутан","Китай"],
+  ["Нидерланды","Netherlands","Niderland","Амстердам","🇳🇱","Тюльпаны, мельницы, Ван Гог","Tulips, windmills, Van Gogh","Lalələr, yel dəyirmanı","Бельгия","Германия","Дания"],
+  ["Новая Зеландия","New Zealand","Yeni Zelandiya","Веллингтон","🇳🇿","Хоббит, маори, овцы","Hobbit, Maori, sheep","Hobbit, Maori, qoyunlar","Австралия","Фиджи","Самоа"],
+  ["Никарагуа","Nicaragua","Nikaraqua","Манагуа","🇳🇮","Сандинисты, кофе, озёра","Sandinistas, coffee, lakes","Sandinistlər, qəhvə","Гондурас","Коста-Рика","Гватемала"],
+  ["Нигерия","Nigeria","Nigeriya","Абуджа","🇳🇬","Нефть, Лагос, Нолливуд","Oil, Lagos, Nollywood","Neft, Laqos, Nollyvud","Гана","Камерун","Нигер"],
+  ["Северная Корея","North Korea","Şimali Koreya","Пхеньян","🇰🇵","КНДР, Ким Чен Ын, ядерная","DPRK, Kim Jong-un, nuclear","KXDR, Kim Çen In, nüvə","Южная Корея","Китай","Монголия"],
+  ["Норвегия","Norway","Norvegiya","Осло","🇳🇴","Фьорды, нефть, лосось, Нобелевская","Fjords, oil, salmon, Nobel","Fyordlar, neft, somon","Швеция","Дания","Финляндия"],
+  ["Оман","Oman","Oman","Маскат","🇴🇲","Ладан, пустыня, Аравия, султан","Frankincense, desert, Sultan","Kündür, səhra, Sultan","ОАЭ","Йемен","Саудовская Аравия"],
+  ["Пакистан","Pakistan","Pakistan","Исламабад","🇵🇰","Ядерная, Инд, ислам, Карачи","Nuclear, Indus, Islam","Nüvə, Hind, islam","Индия","Афганистан","Иран"],
+  ["Панама","Panama","Panama","Панама","🇵🇦","Канал, шляпа, Центральная Америка","Canal, hat, Central America","Kanal, papaq","Коста-Рика","Колумбия","Гватемала"],
+  ["Парагвай","Paraguay","Paraqvay","Асунсьон","🇵🇾","Игуасу, гуарани, yerba mate","Iguazu, Guarani, mate","İquasu, Quarani, mate","Аргентина","Боливия","Бразилия"],
+  ["Перу","Peru","Peru","Лима","🇵🇪","Мачу-Пикчу, инки, ламы, Анды","Machu Picchu, Inca, llama","Maçu Pikçu, İnklar, lama","Боливия","Эквадор","Чили"],
+  ["Филиппины","Philippines","Filippin","Манила","🇵🇭","7000 островов, тайфуны","7000 islands, typhoons","7000 ada, tayfunlar","Индонезия","Малайзия","Вьетнам"],
+  ["Польша","Poland","Polşa","Варшава","🇵🇱","Пирожки, Шопен, янтарь","Pierogi, Chopin, amber","Pyeroqi, Şopen, kəhrəba","Чехия","Германия","Украина"],
+  ["Португалия","Portugal","Portuqaliya","Лиссабон","🇵🇹","Фаду, колонии, Роналду","Fado, colonies, Ronaldo","Fado, müstəmləkələr, Ronaldo","Испания","Бразилия","Франция"],
+  ["Катар","Qatar","Qətər","Доха","🇶🇦","Газ, ЧМ-2022, аль-Джазира","Gas, World Cup 2022, Al Jazeera","Qaz, 2022 DÇ, Əl-Cəzirə","ОАЭ","Кувейт","Бахрейн"],
+  ["Румыния","Romania","Rumıniya","Бухарест","🇷🇴","Дракула, Трансильвания, Карпаты","Dracula, Transylvania","Drakula, Transilvanya","Болгария","Молдова","Венгрия"],
+  ["Россия","Russia","Rusiya","Москва","🇷🇺","Кремль, водка, балет, ядерная","Kremlin, vodka, ballet","Kreml, araq, balet","Казахстан","Беларусь","Украина"],
+  ["Руанда","Rwanda","Ruanda","Кигали","🇷🇼","Геноцид, гориллы, чистота","Genocide, gorillas, cleanliness","Soyqırım, gorilla, təmizlik","Бурунди","ДРК","Уганда"],
+  ["Саудовская Аравия","Saudi Arabia","Səudiyyə Ərəbistanı","Эр-Рияд","🇸🇦","Мекка, нефть, пустыня, шариат","Mecca, oil, desert, Sharia","Məkkə, neft, səhra","ОАЭ","Кувейт","Иордания"],
+  ["Сенегал","Senegal","Seneqal","Дакар","🇸🇳","Дакар ралли, Западная Африка","Dakar rally, West Africa","Dakar rallisi, Qərbi Afrika","Мали","Гамбия","Гвинея"],
+  ["Сербия","Serbia","Serbiya","Белград","🇷🇸","Балканы, Белград, Новак Джокович","Balkans, Belgrade, Novak","Balkanlar, Belqrad, Novak","Хорватия","Босния","Черногория"],
+  ["Сейшелы","Seychelles","Seyşel adaları","Виктория","🇸🇨","Тропический рай, кокос","Tropical paradise, coconut","Tropik cənnəti, kokos","Маврикий","Мальдивы","Коморы"],
+  ["Сингапур","Singapore","Sinqapur","Сингапур","🇸🇬","Лев, финансы, чистота, орхидея","Lion, finance, cleanliness","Aslan, maliyyə, təmizlik","Малайзия","Индонезия","Бруней"],
+  ["Словакия","Slovakia","Slovakiya","Братислава","🇸🇰","Карпаты, Братислава","Carpathians, Bratislava","Karpatlar, Bratislava","Чехия","Австрия","Венгрия"],
+  ["Словения","Slovenia","Sloveniya","Любляна","🇸🇮","Альпы, Адриатика, Любляна","Alps, Adriatic, Ljubljana","Alplar, Adriatik, Lyublyana","Хорватия","Австрия","Венгрия"],
+  ["Сомали","Somalia","Somali","Могадишо","🇸🇴","Пираты, Африканский рог","Pirates, Horn of Africa","Quldurlar, Afrika buynuzu","Эфиопия","Кения","Джибути"],
+  ["ЮАР","South Africa","Cənubi Afrika","Претория","🇿🇦","Апартеид, Мандела, алмазы","Apartheid, Mandela, diamonds","Aparteid, Mandela, almaz","Зимбабве","Ботсвана","Намибия"],
+  ["Испания","Spain","İspaniya","Мадрид","🇪🇸","Фламенко, Гауди, коррида","Flamenco, Gaudi, bullfight","Flamenko, Qaudi, korida","Португалия","Франция","Италия"],
+  ["Шри-Ланка","Sri Lanka","Şri-Lanka","Коломбо","🇱🇰","Чай, слоны, Цейлон","Tea, elephants, Ceylon","Çay, filər, Seylon","Индия","Мальдивы","Бангладеш"],
+  ["Судан","Sudan","Sudan","Хартум","🇸🇩","Нил, пирамиды, нефть","Nile, pyramids, oil","Nil, piramidalar, neft","Египет","Эфиопия","Чад"],
+  ["Швеция","Sweden","İsveç","Стокгольм","🇸🇪","ИКЕА, ABBA, Вольво, Нобелевская","IKEA, ABBA, Volvo, Nobel","İKEA, ABBA, Volvo, Nobel","Норвегия","Дания","Финляндия"],
+  ["Швейцария","Switzerland","İsveçrə","Берн","🇨🇭","Часы, шоколад, банки, нейтралитет","Watches, chocolate, banks","Saatlar, şokolad, banklar","Австрия","Германия","Лихтенштейн"],
+  ["Сирия","Syria","Suriya","Дамаск","🇸🇾","Война, Асад, беженцы, Дамаск","War, Assad, refugees","Müharibə, Əsəd, qaçqınlar","Ирак","Ливан","Иордания"],
+  ["Тайвань","Taiwan","Tayvan","Тайбэй","🇹🇼","Чип TSMC, демократия, Китай","TSMC chips, democracy","TSMC çipləri, demokratiya","Китай","Япония","Южная Корея"],
+  ["Танзания","Tanzania","Tanzaniya","Додома","🇹🇿","Килиманджаро, Занзибар","Kilimanjaro, Zanzibar","Kilimancaro, Zanzbar","Кения","Мозамбик","Замбия"],
+  ["Таиланд","Thailand","Tailand","Бангкок","🇹🇭","Будда, тук-тук, Муай Тай","Buddha, tuk-tuk, Muay Thai","Budda, tuk-tuk, Muay Tay","Вьетнам","Камбоджа","Лаос"],
+  ["Того","Togo","Toqo","Ломе","🇹🇬","Западная Африка, фосфаты","West Africa, phosphates","Qərbi Afrika, fosfat","Бенин","Гана","Нигерия"],
+  ["Тонга","Tonga","Tonqa","Нукуалофа","🇹🇴","Полинезия, регби, Тихий","Polynesia, rugby, pacific","Polineziya, regbi, sakit","Самоа","Фиджи","Вануату"],
+  ["Тринидад и Тобаго","Trinidad and Tobago","Trinidad","Порт-оф-Спейн","🇹🇹","Стальные барабаны, карнавал","Steel drums, carnival","Polad nağaralar, karnaval","Барбадос","Гренада","Ямайка"],
+  ["Тунис","Tunisia","Tunis","Тунис","🇹🇳","Сахара, Карфаген, Арабская весна","Sahara, Carthage, Arab Spring","Saxara, Karfagen","Марокко","Алжир","Ливия"],
+  ["Турция","Turkey","Türkiyə","Анкара","🇹🇷","Стамбул, кебаб, кофе, Ататюрк","Istanbul, kebab, Ataturk","İstanbul, kabab, Atatürk","Греция","Иран","Сирия"],
+  ["Туркменистан","Turkmenistan","Türkmənistan","Ашхабад","🇹🇲","Природный газ, белый мрамор","Natural gas, white marble","Təbii qaz, ağ mərmər","Казахстан","Узбекистан","Иран"],
+  ["Уганда","Uganda","Uqanda","Кампала","🇺🇬","Гориллы, Нил, жемчужина Африки","Gorillas, Nile, Pearl of Africa","Gorilla, Nil, Afrika İncisi","Кения","Руанда","ДРК"],
+  ["Украина","Ukraine","Ukrayna","Киев","🇺🇦","Пшеница, Чернобыль, борщ, война","Wheat, Chernobyl, borscht","Buğda, Çernobıl, borş","Польша","Беларусь","Румыния"],
+  ["ОАЭ","UAE","BƏƏ","Абу-Даби","🇦🇪","Бурдж-Халифа, шейхи, нефть","Burj Khalifa, sheikhs, oil","Burc Xəlifə, şeyxlər, neft","Катар","Кувейт","Бахрейн"],
+  ["Великобритания","United Kingdom","Birləşmiş Krallıq","Лондон","🇬🇧","Биг Бен, Битлз, Темза","Big Ben, Beatles, Thames","Böyük Ben, Bitlz, Temza","Ирландия","Австралия","Канада"],
+  ["США","United States","ABŞ","Вашингтон","🇺🇸","Статуя Свободы, Голливуд","Statue of Liberty, Hollywood","Azadlıq Heykəli, Hollivud","Канада","Австралия","Великобритания"],
+  ["Уругвай","Uruguay","Uruqvay","Монтевидео","🇺🇾","Мате, футбол, Пампа","Mate, football, pampas","Mate, futbol, pampa","Аргентина","Бразилия","Парагвай"],
+  ["Узбекистан","Uzbekistan","Özbəkistan","Ташкент","🇺🇿","Самарканд, шёлковый путь, плов","Samarkand, Silk Road, plov","Səmərqənd, İpək yolu, plov","Казахстан","Таджикистан","Туркменистан"],
+  ["Ватикан","Vatican","Vatikan","Ватикан","🇻🇦","Папа Римский, Микеланджело","Pope, Michelangelo, Holy See","Papa, Mikelancelo","Монако","Сан-Марино","Андорра"],
+  ["Венесуэла","Venezuela","Venesuela","Каракас","🇻🇪","Нефть, Чавес, Анхель, кризис","Oil, Chavez, Angel Falls","Neft, Çaves, Anjel şəlaləsi","Колумбия","Бразилия","Гайана"],
+  ["Вьетнам","Vietnam","Vyetnam","Ханой","🇻🇳","Pho суп, Хо Ши Мин, война","Pho soup, Ho Chi Minh, war","Pho şorbası, Ho Şi Min","Таиланд","Камбоджа","Лаос"],
+  ["Йемен","Yemen","Yəmən","Сана","🇾🇪","Кофе, мирра, война, Аравия","Coffee, myrrh, war, Arabia","Qəhvə, mirr, müharibə","Саудовская Аравия","Оман","Джибути"],
+  ["Замбия","Zambia","Zambiya","Лусака","🇿🇲","Водопады Виктория, медь","Victoria Falls, copper","Viktoriya şəlaləsi, mis","Зимбабве","Малави","Мозамбик"],
+  ["Зимбабве","Zimbabwe","Zimbabve","Харэре","🇿🇼","Инфляция, Мугабе, Виктория","Inflation, Mugabe, Victoria","İnflyasiya, Muqabe, Viktoriya","Замбия","Мозамбик","Ботсвана"],
+  ["Южная Корея","South Korea","Cənubi Koreya","Сеул","🇰🇷","K-поп, Samsung, кимчи, тэквондо","K-pop, Samsung, kimchi","K-pop, Samsung, kimçi","Северная Корея","Китай","Монголия"],
+  ["Таджикистан","Tajikistan","Tacikistan","Душанбе","🇹🇯","Памир, горы, ислам","Pamir, mountains, Islam","Pamir, dağlar, islam","Узбекистан","Кыргызстан","Афганистан"],
+  ["Кыргызстан","Kyrgyzstan","Qırğızıstan","Бишкек","🇰🇬","Юрта, Иссык-Куль, горы","Yurt, Issyk-Kul, mountains","Yurt, İssık-Kul, dağlar","Казахстан","Таджикистан","Узбекистан"],
+  ["Северная Македония","North Macedonia","Şimali Makedoniya","Скопье","🇲🇰","Балканы, Александр Великий","Balkans, Alexander the Great","Balkanlar, Böyük İskəndər","Болгария","Сербия","Косово"],
+  ["Конго","Congo Republic","Konqo (Resp)","Браззавиль","🇨🇬","Экватор, нефть, Конго-река","Equator, oil, Congo River","Ekvator, neft, Konqo çayı","ДРК","Камерун","Габон"],
+  ["Габон","Gabon","Qabon","Либревиль","🇬🇦","Нефть, джунгли, экватор","Oil, jungle, equator","Neft, cəngəllik, ekvator","Камерун","Конго","Экв. Гвинея"],
+  ["Антигуа и Барбуда","Antigua and Barbuda","Antiqua və Barbuda","Сент-Джонс","🇦🇬","Карибский остров, коралловый риф","Caribbean island, coral reef","Karib adası, mərcan rifi","Барбадос","Гренада","Ямайка"],
+  ["Багамы","Bahamas","Bahamalar","Нассау","🇧🇸","Карибы, пираты, атоллы, туризм","Caribbean, pirates, atolls","Karib, quldurlar, atol","Куба","Ямайка","Тринидад и Тобаго"],
+  ["Бенин","Benin","Benin","Порто-Ново","🇧🇯","Вуду, Западная Африка, Дагомея","Voodoo, West Africa, Dahomey","Vudu, Qərbi Afrika, Dahomeya","Того","Нигерия","Нигер"],
+  ["Буркина-Фасо","Burkina Faso","Burkina-Faso","Уагадугу","🇧🇫","Сахель, хлопок, Африка","Sahel, cotton, Africa","Sahel, pambıq, Afrika","Мали","Нигер","Того"],
+  ["Бурунди","Burundi","Burundi","Гитега","🇧🇮","Великие озёра, кофе, конфликт","Great Lakes, coffee, conflict","Böyük göllər, qəhvə","Руанда","ДРК","Танзания"],
+  ["Вануату","Vanuatu","Vanuatu","Порт-Вила","🇻🇺","Меланезия, вулканы, прыжки с лианы","Melanesia, volcanoes, land diving","Melaneziya, vulkanlar","Соломоновы острова","Самоа","Фиджи"],
+  ["Восточный Тимор","East Timor","Şərqi Timor","Дили","🇹🇱","Кофе, независимость от Индонезии","Coffee, independence","Qəhvə, müstəqillik","Индонезия","Папуа Новая Гвинея","Австралия"],
+  ["Гайана","Guyana","Qayana","Джорджтаун","🇬🇾","Карибская Южная Америка, ром, сахар","Caribbean South America, rum","Karib Cənubi Amerika, rom","Суринам","Венесуэла","Бразилия"],
+  ["Гамбия","Gambia","Qambiya","Банжул","🇬🇲","Самая маленькая Африка, Гамбия-река","Smallest Africa, Gambia River","Ən kiçik Afrika","Сенегал","Гвинея","Мавритания"],
+  ["Гвинея","Guinea","Qvineya","Конакри","🇬🇳","Бокситы, Западная Африка, ислам","Bauxite, West Africa, Islam","Boksit, Qərbi Afrika","Гвинея-Бисау","Сенегал","Сьерра-Леоне"],
+  ["Гвинея-Бисау","Guinea-Bissau","Qvineya-Bisau","Бисау","🇬🇼","Западная Африка, острова, кешью","West Africa, islands, cashew","Qərbi Afrika, adalar, kaju","Гвинея","Сенегал","Гамбия"],
+  ["Гренада","Grenada","Qrenada","Сент-Джорджес","🇬🇩","Мускатный орех, Карибы, пряности","Nutmeg, Caribbean, spices","Ədviyyat, Karib, müşkqoz","Барбадос","Антигуа и Барбуда","Тринидад и Тобаго"],
+  ["Джибути","Djibouti","Cibuti","Джибути","🇩🇯","Стратегический порт, Африканский рог","Strategic port, Horn of Africa","Strateji liman, Afrika buynuzu","Эфиопия","Сомали","Эритрея"],
+  ["Доминика","Dominica","Dominika","Розо","🇩🇲","Природный остров, попугаи, Карибы","Nature island, parrots, Caribbean","Təbiət adası, tutuquşular","Гренада","Барбадос","Сент-Люсия"],
+  ["Кабо-Верде","Cape Verde","Kabo-Verde","Прая","🇨🇻","Острова, морна, Атлантика","Islands, morna, Atlantic","Adalar, morna, Atlantik","Сенегал","Гамбия","Гвинея-Бисау"],
+  ["Кирибати","Kiribati","Kiribati","Южная Тарава","🇰🇮","Атолл, Тихий, тонущий остров","Atoll, Pacific, sinking island","Atol, Sakit okean, batan","Тувалу","Вануату","Самоа"],
+  ["Коморы","Comoros","Komor adaları","Морони","🇰🇲","Ваниль, духи, острова, Индийский","Vanilla, perfume, Indian Ocean","Vanil, ətir, adalar","Мадагаскар","Сейшелы","Маврикий"],
+  ["Косово","Kosovo","Kosovo","Приштина","🇽🇰","Балканы, независимость 2008","Balkans, independence 2008","Balkanlar, 2008 müstəqilliyi","Сербия","Албания","Северная Македония"],
+  ["Лесото","Lesoto","Lesoto","Масеру","🇱🇸","Горное королевство внутри ЮАР","Mountain kingdom inside S.Africa","ÜAR içindəki dağ krallığı","ЮАР","Эсватини","Мозамбик"],
+  ["Либерия","Liberia","Liberiya","Монровия","🇱🇷","Основана освобождёнными рабами","Founded by freed slaves","Azad edilmiş qullar tərəfindən","Сьерра-Леоне","Гвинея","Кот-д Ивуар"],
+  ["Маршалловы острова","Marshall Islands","Marşal adaları","Маджуро","🇲🇭","Атоллы, ядерные испытания, Тихий","Atolls, nuclear tests, Pacific","Atollar, nüvə sınaqları","Кирибати","Микронезия","Палау"],
+  ["Мавритания","Mauritania","Mavritaniya","Нуакшот","🇲🇷","Сахара, верблюды, ислам","Sahara, camels, Islam","Saxara, dəvələr, islam","Марокко","Мали","Сенегал"],
+  ["Микронезия","Micronesia","Mikroneziya","Паликир","🇫🇲","Тихоокеанские острова, Каролина","Pacific islands, Caroline","Sakit okean adaları","Палау","Маршалловы острова","Кирибати"],
+  ["Науру","Nauru","Nauru","Ярен","🇳🇷","Самое маленькое государство, фосфаты","World's smallest, phosphates","Dünyanın ən kiçik dövləti","Кирибати","Тувалу","Маршалловы острова"],
+  ["Нигер","Niger","Niger","Ниамей","🇳🇪","Сахара, Сахель, уран, бедность","Sahara, Sahel, uranium, poverty","Saxara, Sahel, uran","Нигерия","Мали","Чад"],
+  ["Палау","Palau","Palau","Нгерулмуд","🇵🇼","Медузы, рай дайверов, Тихий","Jellyfish, diver paradise, Pacific","Meduza, dalğıçlar cənnəti","Микронезия","Филиппины","Индонезия"],
+  ["Палестина","Palestine","Fələstin","Рамалла","🇵🇸","Газа, Иерусалим, оливки, конфликт","Gaza, Jerusalem, olives","Qəzzə, Qüds, zeytun","Израиль","Иордания","Ливан"],
+  ["Папуа Новая Гвинея","Papua New Guinea","Papua Yeni Qvineya","Порт-Морсби","🇵🇬","Племена, джунгли, Тихий","Tribes, jungle, Pacific","Tayfalar, cəngəllik","Австралия","Индонезия","Вануату"],
+  ["Самоа","Samoa","Samoa","Апиа","🇼🇸","Тихий, Полинезия, татуировки","Pacific, Polynesia, tattoos","Sakit okean, Polineziya","Тонга","Фиджи","Вануату"],
+  ["Сан-Марино","San Marino","San-Marino","Сан-Марино","🇸🇲","Древнейшее государство, Апеннины","Oldest state, Apennines","Ən qədim dövlət, Apennin","Италия","Монако","Ватикан"],
+  ["Сан-Томе и Принсипи","Sao Tome","San-Tome və Prinsipi","Сан-Томе","🇸🇹","Шоколад, острова, Атлантика","Chocolate, islands, Atlantic","Şokolad, adalar, Atlantik","Кабо-Верде","Габон","Камерун"],
+  ["Эсватини","Eswatini","Esvatin","Мбабане","🇸🇿","Королевство внутри ЮАР, Свазиленд","Kingdom inside S.Africa","ÜAR içindəki krallıq","ЮАР","Лесото","Мозамбик"],
+  ["Сент-Китс и Невис","St Kitts and Nevis","Sent-Kits və Nevis","Бастер","🇰🇳","Самые маленькие Карибы, ром","Smallest Caribbean, rum","Ən kiçik Karib, rom","Антигуа и Барбуда","Доминика","Гренада"],
+  ["Сент-Люсия","Saint Lucia","Sent-Lusiya","Кастри","🇱🇨","Вулканы Питон, Карибы, бананы","Piton volcanoes, Caribbean","Piton vulkanları, Karib","Барбадос","Доминика","Гренада"],
+  ["Сент-Винсент","Saint Vincent","Sent-Vinsent və Qrenadines","Кингстаун","🇻🇨","Карибы, острова, ром","Caribbean, islands, rum","Karib, adalar, rom","Гренада","Барбадос","Сент-Люсия"],
+  ["Сьерра-Леоне","Sierra Leone","Sierra-Leone","Фритаун","🇸🇱","Алмазы, война, Западная Африка","Diamonds, war, West Africa","Almaz, müharibə, Qərbi Afrika","Либерия","Гвинея","Гамбия"],
+  ["Соломоновы острова","Solomon Islands","Solomon adaları","Хониара","🇸🇧","Меланезия, тропики, Тихий","Melanesia, tropics, Pacific","Melaneziya, tropiklər","Вануату","Папуа Новая Гвинея","Фиджи"],
+  ["Суринам","Suriname","Surinam","Парамарибо","🇸🇷","Малая Южная Америка, джунгли","Small South America, jungle","Kiçik Cənubi Amerika","Гайана","Бразилия","Венесуэла"],
+  ["Тувалу","Tuvalu","Tuvalu","Фунафути","🇹🇻","Тонет, Тихий, атоллы, самый маленький","Sinking, Pacific, atolls, tiny","Batan, Sakit okean, atol","Кирибати","Науру","Самоа"],
+  ["ЦАР","Central African Republic","Mərkəzi Afrika","Банги","🇨🇫","Алмазы, джунгли, война","Diamonds, jungle, war","Almaz, cəngəllik, müharibə","Камерун","Чад","Конго"],
+  ["Южный Судан","South Sudan","Cənubi Sudan","Джуба","🇸🇸","Новейшая страна, нефть, война","Newest country, oil, war","Ən yeni ölkə, neft","Судан","Уганда","Кения"],
+  ["Кот-д Ивуар","Ivory Coast","Fil Dişi Sahili","Ямусукро","🇨🇮","Какао, Западная Африка, Абиджан","Cocoa, West Africa, Abidjan","Kakao, Qərbi Afrika","Гана","Либерия","Гвинея"],
+];
+
+// ── GAME STATE ──
+const MCONF={cap:{color:'#1F6FEB'},desc:{color:'#2EA043'},flag:{color:'#DB6D28'}};
+let mode,qs,qi,score,streak,best,correct,total,mistakes,answered;
+
+function shuf(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b;}
+
+function goMenu(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('menu').classList.add('active');
+  spin=true;
+}
+
+function startQuiz(m){
+  mode=m;
+  const t=TR[lang];
+  const pref=t.pre_cap;
+  qs=shuf(C.map(row=>{
+    const [ru,en,az,cap,flag,cru,cen,caz,w1r,w2r,w3r]=row;
+    const country=lang==='en'?en:lang==='az'?az:ru;
+    const getName=(rn)=>{const f=C.find(x=>x[0]===rn);return f?(lang==='en'?f[1]:lang==='az'?f[2]:f[0]):rn;};
+    const w1=getName(w1r),w2=getName(w2r),w3=getName(w3r);
+    let q,ask;
+    if(m==='cap'){q=pref+cap;ask=t.ask_cap;}
+    else if(m==='desc'){q=lang==='en'?cen:lang==='az'?caz:cru;ask=t.ask_desc;}
+    else{q=flag;ask=t.ask_flag;}
+    return{q,ask,a:country,w:[w1,w2,w3]};
+  }));
+  qi=score=streak=best=correct=total=mistakes=0;answered=false;
+  const col=MCONF[m].color;
+  document.getElementById('qtit').textContent=t[m==='cap'?'cap':m==='desc'?'desc':'flag'];
+  document.getElementById('qtit').style.color=col;
+  document.getElementById('pf').style.background=col;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('quiz').classList.add('active');
+  spin=false;
+  loadQ();
+}
+
+function loadQ(){
+  if(qi>=qs.length){showResult();return;}
+  const q=qs[qi];
+  answered=false;
+  const pct=(qi/qs.length*100).toFixed(1);
+  document.getElementById('pf').style.width=pct+'%';
+  document.getElementById('pnum').textContent=(qi+1)+'/'+qs.length;
+  document.getElementById('merr').textContent='❌ '+mistakes;
+  document.getElementById('ssc').textContent='⭐'+score;
+  const sb=document.getElementById('sst');
+  if(streak>=2){sb.style.display='inline';sb.textContent='🔥×'+streak;}else sb.style.display='none';
+  const qcard=document.getElementById('qcard');
+  const col=MCONF[mode].color;
+  if(mode==='flag'){
+    qcard.innerHTML='<div class="qflag">'+q.q+'</div><div class="qflbl">'+q.ask+'</div>';
+  }else{
+    qcard.innerHTML='<div class="qtxt">'+q.q+'</div><div class="qask" style="color:'+col+'99">'+q.ask+'</div>';
+  }
+  const opts=shuf([q.a,...q.w]);
+  const oc=document.getElementById('opts');
+  oc.innerHTML='';
+  opts.forEach(function(opt){
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.textContent=opt;
+    btn.addEventListener('click',function(){doAnswer(opt,q.a);});
+    oc.appendChild(btn);
+  });
+}
+
+function doAnswer(chosen,ca){
+  if(answered)return;
+  answered=true;
+  total++;
+  const ok=chosen===ca;
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach(function(btn){
+    btn.disabled=true;
+    if(btn.textContent===ca){btn.classList.add('ok');}
+    else if(btn.textContent===chosen&&!ok){btn.classList.add('no');}
+  });
+  if(ok){
+    streak++;if(streak>best)best=streak;
+    score+=streak>=3?20:10;correct++;
+  }else{
+    mistakes++;streak=0;
+    const qz=document.getElementById('quiz');
+    qz.classList.add('shake');
+    setTimeout(function(){qz.classList.remove('shake');},400);
+  }
+  setTimeout(function(){qi++;loadQ();},1200);
+}
+
+function showResult(){
+  const pct=total>0?Math.round(correct/total*100):0;
+  const t=TR[lang];
+  let emoji,msg;
+  if(pct>=90){emoji='🏆';msg=t.m90;}
+  else if(pct>=70){emoji='🌟';msg=t.m70;}
+  else if(pct>=50){emoji='👍';msg=t.m50;}
+  else{emoji='📚';msg=t.m0;}
+  const col=MCONF[mode].color;
+  document.getElementById('remi').textContent=emoji;
+  document.getElementById('rtit').textContent=TR[lang][mode==='cap'?'cap':mode==='desc'?'desc':'flag'];
+  document.getElementById('rtit').style.color=col;
+  document.getElementById('rs').textContent=score;
+  document.getElementById('rc').textContent=correct+' / '+total;
+  document.getElementById('rp').textContent=pct+'%';
+  document.getElementById('rk').textContent=best;
+  document.getElementById('rm').textContent=mistakes;
+  document.getElementById('ls').textContent=t.sc;
+  document.getElementById('lc').textContent=t.co;
+  document.getElementById('lp').textContent=t.pc;
+  document.getElementById('lk').textContent=t.st;
+  document.getElementById('lm').textContent=t.mi;
+  document.getElementById('rmsg').textContent=msg;
+  document.getElementById('ragain').textContent=t.ag;
+  document.getElementById('rmb').textContent=t.mn;
+  document.getElementById('ragain').onclick=function(){startQuiz(mode);};
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('result').classList.add('active');
+}
+</script>
+</body>
+</html>
